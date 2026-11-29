@@ -1,0 +1,10 @@
+const router = require("express").Router();
+const s = require("../services/catalog.service");
+const { authenticate, authorize } = require("../middlewares/auth");
+const { asyncHandler: h, send } = require("../utils/http");
+router.get("/", h(async (req, res) => send(res, await s.listProducts(req.query), "Productos obtenidos")));
+router.get("/:id", h(async (req, res) => send(res, await s.getProduct(req.params.id), "Producto obtenido")));
+router.post("/", authenticate, authorize("ADMIN"), h(async (req, res) => send(res, await s.createProduct(req.body || {}), "Producto creado", 201)));
+router.put("/:id", authenticate, authorize("ADMIN"), h(async (req, res) => send(res, await s.updateProduct(req.params.id, req.body || {}), "Producto actualizado")));
+router.delete("/:id", authenticate, authorize("ADMIN"), h(async (req, res) => { await s.deleteProduct(req.params.id); send(res, null, "Producto eliminado"); }));
+module.exports = router;

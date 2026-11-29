@@ -1,0 +1,10 @@
+const router = require("express").Router();
+const { rateLimit } = require("express-rate-limit");
+const { register, login } = require("../services/auth.service");
+const { authenticate } = require("../middlewares/auth");
+const { asyncHandler, send } = require("../utils/http");
+const limiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: "draft-8", legacyHeaders: false, handler: (req, res) => res.status(429).json({ success: false, message: "Demasiados intentos. Inténtalo más tarde", data: null }) });
+router.post("/register", limiter, asyncHandler(async (req, res) => send(res, await register(req.body || {}), "Usuario registrado", 201)));
+router.post("/login", limiter, asyncHandler(async (req, res) => send(res, await login(req.body || {}), "Sesión iniciada")));
+router.get("/me", authenticate, (req, res) => send(res, req.user, "Usuario autenticado"));
+module.exports = router;

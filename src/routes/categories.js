@@ -1,0 +1,10 @@
+const router = require("express").Router();
+const s = require("../services/catalog.service");
+const { authenticate, authorize } = require("../middlewares/auth");
+const { asyncHandler: h, send } = require("../utils/http");
+router.get("/", h(async (req, res) => send(res, await s.listCategories(), "Categorías obtenidas")));
+router.get("/:id", h(async (req, res) => send(res, await s.getCategory(req.params.id), "Categoría obtenida")));
+router.post("/", authenticate, authorize("ADMIN"), h(async (req, res) => send(res, await s.createCategory(req.body || {}), "Categoría creada", 201)));
+router.put("/:id", authenticate, authorize("ADMIN"), h(async (req, res) => send(res, await s.updateCategory(req.params.id, req.body || {}), "Categoría actualizada")));
+router.delete("/:id", authenticate, authorize("ADMIN"), h(async (req, res) => { await s.deleteCategory(req.params.id); send(res, null, "Categoría eliminada"); }));
+module.exports = router;

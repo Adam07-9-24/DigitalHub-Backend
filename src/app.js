@@ -1,0 +1,17 @@
+const express = require("express");
+const cors = require("cors");
+const helmet = require("helmet");
+const { fail } = require("./utils/http");
+const app = express();
+if (process.env.TRUST_PROXY === "1") app.set("trust proxy", 1);
+const origins = (process.env.CORS_ORIGINS || process.env.FRONTEND_URL || "http://localhost:3000").split(",").map(x => x.trim()).filter(Boolean);
+app.use(helmet());
+app.use(cors({ origin(origin, cb) { cb(null, !origin || origins.includes(origin)); } }));
+app.use(express.json({ limit: "32kb" }));
+app.get("/", (req, res) => res.json({ success: true, message: "API Marketplace funcionando correctamente" }));
+app.get("/api/health", (req, res) => res.json({ success: true, message: "Servicio disponible", data: null }));
+app.use("/api/auth", require("./routes/auth"));
+app.use("/api/products", require("./routes/products"));
+app.use("/api/categories", require("./routes/categories"));
+app.use(fail);
+module.exports = app;
